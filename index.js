@@ -34,29 +34,20 @@ const draw = async () => {
 
     class InputHandler {
       constructor() {
-        this.keys = []
+        this.move = 0
+        this.softDrop = false
         window.addEventListener("keydown", (e) => {
-          if (["ArrowLeft", "ArrowRight", "ArrowDown"].includes(e.key)) e.preventDefault()
-          if (
-            (e.key === "ArrowDown" || e.key === "ArrowUp") &&
-            this.keys.indexOf(e.key) === -1
-          ) {
-            this.keys.push(e.key)
-          }
-          if (
-            (e.key === "ArrowLeft" || e.key === "ArrowRight") &&
-            this.keys.indexOf(e.key) === -1
-          ) {
-            this.keys.push(e.key)
-            setTimeout(() => {
-              this.keys.splice(this.keys.indexOf(e.key), 1)
-            }, 20)
-          }
+          if (!["ArrowLeft", "ArrowRight", "ArrowDown"].includes(e.key)) return
+          e.preventDefault()
+          if (e.key === "ArrowDown") this.softDrop = true
+          else this.move += e.key === "ArrowLeft" ? -1 : 1
         })
         window.addEventListener("keyup", (e) => {
-          if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-            this.keys.splice(this.keys.indexOf(e.key), 1)
-          }
+          if (e.key === "ArrowDown") this.softDrop = false
+        })
+        window.addEventListener("blur", () => {
+          this.softDrop = false
+          this.move = 0
         })
       }
     }
@@ -76,15 +67,9 @@ const draw = async () => {
 
       update(input) {
         this.y += this.speed * this.diffusity
-        if (input.keys.indexOf("ArrowDown") > -1) {
-          this.y >= 21 ? this.y : (this.y += this.speed * 2)
-        }
-        if (input.keys.indexOf("ArrowRight") > -1) {
-          this.x === this.border[1] ? this.x : (this.x += 1)
-        }
-        if (input.keys.indexOf("ArrowLeft") > -1) {
-          this.x === this.border[0] ? this.x : (this.x -= 1)
-        }
+        if (input.softDrop && this.y < 21) this.y += this.speed * 2
+        this.x = Math.max(this.border[0], Math.min(this.border[1], this.x + input.move))
+        input.move = 0
         return { x: this.x, y: this.y }
       }
 
