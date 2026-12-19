@@ -9,13 +9,13 @@ const draw = async () => {
     canvas.width = rect.width * scale
     canvas.height = rect.height * scale
 
-    ctx.scale(scale, scale)
+    ctx.scale(canvas.width / 760, canvas.height / 920)
 
     function playFieled() {
       let ss = 40
       let Y = 0
       let J = 0
-      for (i = 0; i <= 458; i++) {
+      for (let i = 0; i <= 458; i++) {
         const rectangle = new Path2D()
         rectangle.rect(ss * J, Y, ss, ss)
         ctx.strokeStyle = "rgba(0,0,0,1)"
@@ -36,6 +36,7 @@ const draw = async () => {
       constructor() {
         this.keys = []
         window.addEventListener("keydown", (e) => {
+          if (["ArrowLeft", "ArrowRight", "ArrowDown"].includes(e.key)) e.preventDefault()
           if (
             (e.key === "ArrowDown" || e.key === "ArrowUp") &&
             this.keys.indexOf(e.key) === -1
@@ -183,7 +184,7 @@ const draw = async () => {
         const box = new Qubes()
         boxes.push(box)
         function qube() {
-          ctx.clearRect(0, 0, canvas.width, canvas.height)
+          ctx.clearRect(0, 0, 760, 920)
           playFieled()
           boxes.forEach((b) => {
             b.draw()
@@ -224,6 +225,10 @@ const draw = async () => {
               return !map.some((tu) => tu == 1)
             }
           })()
+          if (!collision && box.y === 0) {
+            resolve(false)
+            return
+          }
           box.update(input)
 
           if (collision) {
@@ -240,7 +245,13 @@ const draw = async () => {
     }
 
     for (;;) {
-      await bix()
+      if (!(await bix())) {
+        document.getElementById("status").textContent = "Field full. Reload to restart."
+        break
+      }
     }
   }
 }
+
+// The entry script is deferred, so the canvas is available when it runs.
+draw()

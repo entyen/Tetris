@@ -1,19 +1,20 @@
+<!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Tetris</title>
-    <script src="./index.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Falling blocks · Canvas prototype</title>
+    <script src="./index.js" defer></script>
     <style>
-      canvas {
-        width: 758px;
-        height: 921px;
-        border: 2px solid #ccc;
-      }
+      body { margin: 1rem; color: #292929; font: 1rem/1.4 system-ui, sans-serif; }
+      h1 { margin: 0; font-size: 1.25rem; }
+      p { margin: .25rem 0 .75rem; }
+      canvas { display: block; width: min(100%, 69vh, 760px); aspect-ratio: 19/23; border: 1px solid #bbb; }
     </style>
   </head>
-  <body onload="draw()">
-    <canvas></canvas>
+  <body>
+    <h1>Falling blocks</h1>
+    <p id="status">Keyboard: ← and → to move, ↓ to fall faster. Reload to restart.</p>
+    <canvas aria-label="Falling-block playfield">Canvas support is required to run this demo.</canvas>
   </body>
 </html>
